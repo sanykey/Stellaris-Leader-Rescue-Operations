@@ -1,0 +1,57 @@
+special_project = {
+	key = "SLRO_RESCUE_LEADER_PROJECT"
+	icon = "gfx/interface/icons/situation_log/situation_log_debris.dds"
+	cost = 0
+	days_to_research = 60
+	timelimit = 120
+	location = yes
+	picture = GFX_evt_space_debris
+	event_scope = ship_event
+	triggered_requirement = {
+		text = SLRO_REQUIRES_LEADERED_FLEET
+		count = 1
+		trigger = { exists = leader }
+	}
+	on_success = {
+		if = {
+			limit = {
+				exists = from
+				exists = event_target:slro_rescue_leader@from
+			}
+			# Return the rescued leader before removing the pod scope.
+			ship_event = {
+				id = slro.10
+				scopes = { from = event_target:slro_rescue_leader@from fromfrom = from }
+			}
+			from = { destroy_ambient_object = this }
+		}
+	}
+	on_fail = {
+		if = {
+			limit = {
+				exists = fromfrom
+				exists = event_target:slro_rescue_leader@fromfrom
+			}
+			# Kill the matching exiled leader before removing the pod scope.
+			country_event = {
+				id = slro.20
+				scopes = { from = event_target:slro_rescue_leader@fromfrom fromfrom = fromfrom }
+			}
+			fromfrom = { destroy_ambient_object = this }
+		}
+	}
+	# on_cancel = {
+	# 	if = {
+	# 		limit = {
+	# 			exists = fromfrom
+	# 			exists = event_target:slro_rescue_leader@fromfrom
+	# 		}
+	# 		# Kill the matching exiled leader before removing the pod scope.
+	# 		country_event = {
+	# 			id = slro.20
+	# 			scopes = { from = event_target:slro_rescue_leader@fromfrom fromfrom = fromfrom }
+	# 		}
+	# 		fromfrom = { destroy_ambient_object = this }
+	# 	}
+	# }
+}

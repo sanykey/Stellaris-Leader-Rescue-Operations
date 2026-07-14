@@ -1,0 +1,32 @@
+slro_apply_spare_organs_second_chance = {
+	if = {
+		limit = {
+			from = {
+				species = { has_trait = trait_spare_organs }
+				NOR = {
+					has_trait = trait_leader_second_chanced
+					leader_backup_clone_can_activate = yes
+					leader_class = envoy
+				}
+				is_pool_leader = no
+			}
+		}
+		from = {
+			set_leader_flag = leader_got_a_second_chance
+		}
+		clone_leader = {
+			target = from
+			effect = {
+				give_trait_no_notify_ignore_autocracy_restriction = {
+					TRAIT = trait_leader_second_chanced
+				}
+				remove_trait = leader_trait_backup_clone
+				set_years_served = from
+				restore_leader_location = yes
+			}
+		}
+		from = {
+			set_leader_flag = leader_death_events_blocked
+		}
+	}
+}

@@ -1,0 +1,67 @@
+# type in console with a planet selected:
+# effect create_archaeological_site = slro_debug_lethal_archaeological_site
+slro_debug_lethal_archaeological_site = {
+	desc = slro_debug_lethal_archaeological_site_desc
+	picture = GFX_evt_barren_dig_site
+	stages = 1
+
+	on_roll_failed = {
+		random_list = {
+			100 = { standard_archaeological_site_on_roll_failed = { RANDOM_EVENTS = no_events } }
+		}
+	}
+
+	weight = {
+		base = 0
+	}
+
+	allow = {
+		is_ship_class = shipclass_science_ship
+		exists = leader
+	}
+
+	visible = {
+		default_site_visible_trigger = yes
+	}
+
+	stage = {
+		difficulty = 0
+		icon = GFX_archaeology_runes_A1
+		# Kill the excavating fleet leader without a popup.
+		event = slro_debug.3
+	}
+}
+
+# type in console with a planet selected:
+# effect create_archaeological_site = slro_debug_lethal_popup_archaeological_site
+slro_debug_lethal_popup_archaeological_site = {
+	desc = slro_debug_lethal_popup_archaeological_site_desc
+	picture = GFX_evt_barren_dig_site
+	stages = 1
+
+	on_roll_failed = {
+		random_list = {
+			100 = { standard_archaeological_site_on_roll_failed = { RANDOM_EVENTS = no_events } }
+		}
+	}
+
+	weight = {
+		base = 0
+	}
+
+	allow = {
+		is_ship_class = shipclass_science_ship
+		exists = leader
+	}
+
+	visible = {
+		default_site_visible_trigger = yes
+	}
+
+	stage = {
+		difficulty = 0
+		icon = GFX_archaeology_runes_A1
+		# Show a debug popup before killing the excavating fleet leader.
+		event = slro_debug.4
+	}
+}

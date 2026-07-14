@@ -1,0 +1,39 @@
+# type in console:
+# add_anomaly slro_debug_lethal_anomaly
+slro_debug_lethal_anomaly = {
+	desc = slro_debug_lethal_anomaly_desc
+	picture = GFX_evt_ship_in_orbit
+	level = 1
+
+	spawn_chance = {
+		base = 0
+	}
+
+	on_success = {
+		1 = {
+			max_once = no
+			# Kill the science ship leader without a popup.
+			ship_event = slro_debug.1
+		}
+	}
+}
+
+# type in console:
+# add_anomaly slro_debug_lethal_popup_anomaly
+slro_debug_lethal_popup_anomaly = {
+	desc = slro_debug_lethal_popup_anomaly_desc
+	picture = GFX_evt_ship_in_orbit
+	level = 1
+
+	spawn_chance = {
+		base = 0
+	}
+
+	on_success = {
+		1 = {
+			max_once = no
+			# Show a debug popup before killing the science ship leader.
+			ship_event = slro_debug.2
+		}
+	}
+}

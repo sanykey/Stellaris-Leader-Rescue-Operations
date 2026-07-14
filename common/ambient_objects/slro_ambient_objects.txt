@@ -1,0 +1,9 @@
+ambient_object = {
+	name = "slro_rescue_pod_object"
+	# Previous models for rollback: humanoid_01_droppod_entity, reptilian_01_droppod_entity
+	entity = "humanoid_01_droppod_entity"
+	selectable = yes
+	show_name = yes
+	tooltip = "slro_rescue_pod_object_desc"
+	description = "slro_rescue_pod_object_desc"
+}

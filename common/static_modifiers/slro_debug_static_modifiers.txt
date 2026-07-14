@@ -1,0 +1,16 @@
+# type in console:
+# effect every_owned_ship = { set_ship_flag = slro_no_disengage_test add_modifier = { modifier = slro_debug_no_disengage days = -1 } }
+slro_debug_no_disengage = {
+	ship_disengage_chance_reduction = 5
+	shipclass_science_ship_disengage_mult = -5
+	ship_disengage_chance_mult = -5
+
+	ship_speed_mult = 3
+	ship_windup_mult = -0.90
+	ship_armor_mult = -0.99
+	ship_shield_mult = -0.99
+
+	ship_anomaly_research_speed_mult = 10
+	ship_archaeological_site_excavation_speed_mult = 100
+	ship_archaeological_site_clues_add = 100
+}

@@ -1,0 +1,12 @@
+﻿l_russian:
+ slro_debug_lethal_archaeological_site: "SLRO Debug: смертельная раскопка"
+ slro_debug_lethal_archaeological_site_desc: "Отладочная археологическая раскопка, быстро убивающая лидера назначенного научного корабля."
+ slro_debug_lethal_popup_archaeological_site: "SLRO Debug: смертельная раскопка с окном"
+ slro_debug_lethal_popup_archaeological_site_desc: "Отладочная археологическая раскопка, открывающая окно подтверждения перед убийством лидера назначенного научного корабля."
+ slro_debug.4.name: "SLRO Debug: смертельная раскопка"
+ slro_debug.4.desc: "Это отладочное событие раскопки убьет лидера назначенного научного корабля после подтверждения."
+ slro_debug.4.a: "ОК"
+ slro_debug_lethal_astral_rift: "SLRO Debug: смертельный астральный разлом"
+ slro_debug.5.name: "SLRO Debug: смертельный астральный разлом"
+ slro_debug.5.desc: "Это отладочное событие астрального разлома убьет назначенного ученого, пока разлом все еще активен."
+ slro_debug.5.a: "ОК"

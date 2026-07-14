@@ -1,0 +1,12 @@
+l_english:
+ slro_debug_lethal_archaeological_site: "SLRO Debug: Lethal Dig Site"
+ slro_debug_lethal_archaeological_site_desc: "Debug archaeological site that quickly kills the assigned science ship leader."
+ slro_debug_lethal_popup_archaeological_site: "SLRO Debug: Lethal Popup Dig Site"
+ slro_debug_lethal_popup_archaeological_site_desc: "Debug archaeological site that opens a confirmation event before killing the assigned science ship leader."
+ slro_debug.4.name: "SLRO Debug: Lethal Dig Site"
+ slro_debug.4.desc: "This debug archaeology event will kill the assigned science ship leader when confirmed."
+ slro_debug.4.a: "OK"
+ slro_debug_lethal_astral_rift: "SLRO Debug: Lethal Astral Rift"
+ slro_debug.5.name: "SLRO Debug: Lethal Astral Rift"
+ slro_debug.5.desc: "This debug astral rift event will kill the assigned scientist while the rift is still active."
+ slro_debug.5.a: "OK"

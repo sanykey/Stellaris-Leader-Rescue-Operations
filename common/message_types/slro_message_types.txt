@@ -1,0 +1,10 @@
+message_type = {
+	key = "SLRO_RESCUE_POD_DETECTED"
+	icon = "GFX_message_event_generic"
+	icon_frame = 1
+	name = "SLRO_RESCUE_POD_DETECTED_TITLE"
+	sound_is_advisor = yes
+	ping = "arrow_notification_yellow"
+
+	category = science
+}

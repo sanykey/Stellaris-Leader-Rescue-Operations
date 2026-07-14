@@ -1,0 +1,212 @@
+namespace = slro_debug
+
+# Kills the ship leader without a popup.
+# Invoked from: slro_debug_lethal_anomaly on_success.
+# Scope This: science ship that completed the anomaly.
+# Scope Owner: ship owner country.
+ship_event = {
+	id = slro_debug.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		owner = { is_ai = no }
+	}
+
+	immediate = {
+		leader = {
+			kill_leader = {
+				show_notification = yes
+			}
+		}
+	}
+}
+
+# Shows a debug popup before killing the ship leader.
+# Invoked from: slro_debug_lethal_popup_anomaly on_success.
+# Scope This: science ship that completed the anomaly.
+# Scope Owner: ship owner country.
+ship_event = {
+	id = slro_debug.2
+	title = slro_debug.2.name
+	desc = slro_debug.2.desc
+	picture = GFX_evt_ship_in_orbit
+	is_triggered_only = yes
+
+	trigger = {
+		owner = { is_ai = no }
+		exists = leader
+	}
+
+	option = {
+		name = slro_debug.2.a
+		leader = {
+			kill_leader = {
+				show_notification = yes
+			}
+		}
+	}
+}
+
+# Kills the fleet leader without a popup.
+# Invoked from: slro_debug_lethal_archaeological_site stage event.
+# Scope This: fleet excavating the archaeological site.
+# Scope Owner: fleet owner country.
+fleet_event = {
+	id = slro_debug.3
+	hide_window = yes
+	is_triggered_only = yes
+	archaeology = yes
+
+	trigger = {
+		owner = { is_ai = no }
+		exists = leader
+	}
+
+	immediate = {
+		leader = {
+			kill_leader = {
+				show_notification = yes
+			}
+		}
+	}
+}
+
+# Shows a debug popup before killing the fleet leader.
+# Invoked from: slro_debug_lethal_popup_archaeological_site stage event.
+# Scope This: fleet excavating the archaeological site.
+# Scope Owner: fleet owner country.
+fleet_event = {
+	id = slro_debug.4
+	title = slro_debug.4.name
+	desc = slro_debug.4.desc
+	picture = GFX_evt_barren_dig_site
+	show_sound = event_dig_site
+	is_triggered_only = yes
+	archaeology = yes
+
+	trigger = {
+		owner = { is_ai = no }
+		exists = leader
+	}
+
+	option = {
+		name = slro_debug.4.a
+		leader = {
+			kill_leader = {
+				show_notification = yes
+			}
+		}
+	}
+}
+
+# Kills the scientist while the astral rift is still active.
+# Invoked from: slro_debug_lethal_astral_rift start event.
+# Scope This: astral rift being explored.
+# Scope Explorer: country exploring the rift.
+# Scope Fleet: exploring fleet.
+# Scope Leader: assigned scientist.
+astral_rift_event = {
+	id = slro_debug.5
+	title = slro_debug.5.name
+	desc = slro_debug.5.desc
+	picture = GFX_evt_astral_rift
+	show_sound = event_default
+	difficulty = @astral_rift_initial_difficulty
+	astral_rift = yes
+	is_triggered_only = yes
+
+	trigger = {
+		explorer = { is_ai = no }
+		exists = leader
+	}
+
+	option = {
+		name = slro_debug.5.a
+		leader = {
+			kill_leader = {
+				class = scientist
+				show_notification = yes
+			}
+		}
+	}
+}
+
+# Logs leader death context.
+# Invoked from: on_leader_death_notify.
+# Scope This: country receiving the leader death notification.
+# Scope From: dying leader.
+# Scope From.Fleet: dying leader's assigned fleet when present.
+country_event = {
+	id = slro_debug.90
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ai = no
+	}
+
+	immediate = {
+		log = "SLRO DEBUG leader death: country=[this.GetName], leader=[from.GetName]"
+		if = {
+			limit = {
+				from = { exists = fleet }
+			}
+			log = "SLRO DEBUG leader death: leader has fleet scope"
+			from.fleet = {
+				log = "SLRO DEBUG leader death: fleet=[this.GetName]"
+				if = {
+					limit = { has_fleet_order = research_anomaly_order }
+					log = "SLRO DEBUG leader death: fleet order = research_anomaly_order"
+				}
+				if = {
+					limit = { has_fleet_order = survey_planet_order }
+					log = "SLRO DEBUG leader death: fleet order = survey_planet_order"
+				}
+				if = {
+					limit = { has_fleet_order = auto_explore_order }
+					log = "SLRO DEBUG leader death: fleet order = auto_explore_order"
+				}
+				if = {
+					limit = { has_fleet_order = excavate_archaeological_site_fleet_order }
+					log = "SLRO DEBUG leader death: fleet order = excavate_archaeological_site_fleet_order"
+				}
+			}
+		}
+		else = {
+			log = "SLRO DEBUG leader death: leader has no fleet scope"
+		}
+	}
+}
+
+# Logs ship order context.
+# Invoked from: on_ship_order.
+# Scope This: ship receiving an order.
+# Scope Owner: ship owner country.
+# Scope Fleet: ship fleet when present.
+ship_event = {
+	id = slro_debug.91
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		owner = { is_ai = no }
+	}
+
+	immediate = {
+		log = "SLRO DEBUG ship order: ship=[this.GetName], owner=[owner.GetName]"
+		if = {
+			limit = { exists = fleet }
+			fleet = {
+				log = "SLRO DEBUG ship order: fleet=[this.GetName]"
+			}
+		}
+		if = {
+			limit = { has_fleet_order = research_anomaly_order }
+			log = "SLRO DEBUG ship order: research_anomaly_order = yes"
+		}
+		else = {
+			log = "SLRO DEBUG ship order: research_anomaly_order = no"
+		}
+	}
+}

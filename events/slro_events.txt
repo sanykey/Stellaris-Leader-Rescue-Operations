@@ -1,0 +1,306 @@
+namespace = slro
+
+# Attempts emergency evacuation and creates/uses a rescue pod project if successful.
+# Invoked from: on_leader_death_notify.
+# Scope This: country receiving the leader death notification.
+# Scope From: dying leader.
+country_event = {
+	id = slro.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		OR = {
+			AND = {
+				from = {
+					NOR = {
+						is_ruler = yes
+						leader_class = envoy
+						AND = {
+							is_immortal = no
+							leader_age >= trigger:leader_lifespan
+						}
+					}
+				}
+			}
+			from = {
+				species = { has_trait = trait_spare_organs }
+				NOR = {
+					has_trait = trait_leader_second_chanced
+					leader_backup_clone_can_activate = yes
+					leader_class = envoy
+				}
+				is_pool_leader = no
+			}
+		}
+	}
+	immediate = {
+		if = {
+			limit = {
+				from = {
+					NOR = {
+						is_ruler = yes
+						AND = {
+							is_immortal = no
+							leader_age >= trigger:leader_lifespan
+						}
+					}
+				}
+			}
+			random_list = {
+				0 = { #todo: debug. Should be = 60
+					slro_apply_spare_organs_second_chance = yes
+				}
+				40 = {
+					modifier = { add = 20 has_policy_flag = slro_emergency_evacuation_protocols_enabled }
+					modifier = { add = 15 from = { has_trait = subclass_scientist_explorer } }
+					modifier = { add = 10 from = { has_trait = subclass_scientist_scholar } }
+					modifier = { add = 5 from = { has_trait = leader_trait_cautious } }
+					modifier = { add = 5 from = { has_trait = leader_trait_roamer } }
+					modifier = { add = 7 from = { has_trait = leader_trait_roamer_2 } }
+
+					if = {
+						limit = { from = { is_exploring_astral_rift = yes } }
+						from = {
+							astral_rift = {
+								create_ambient_object = {
+									type = slro_rescue_pod_object
+									location = this
+								}
+								last_created_ambient_object = {
+									set_location = {
+										target = prev
+										distance = 10
+										angle = random
+									}
+									set_ambient_object_flag = slro_rescue_pod_for@from
+									save_event_target_as = slro_rescue_location
+								}
+							}
+						}
+					}
+					else_if = {
+						limit = {
+							from = {
+								exists = planet
+								planet = { is_colony = yes }
+							}
+						}
+						from.planet = {
+							create_ambient_object = {
+								type = slro_rescue_pod_object
+								location = this
+							}
+							last_created_ambient_object = {
+								set_location = {
+									target = prev
+									distance = 10
+									angle = random
+								}
+								set_ambient_object_flag = slro_rescue_pod_for@from
+								save_event_target_as = slro_rescue_location
+							}
+						}
+					}
+					else_if = {
+						limit = {
+							from = {
+								exists = fleet
+							}
+						}
+						from.fleet = {
+							create_ambient_object = {
+								type = slro_rescue_pod_object
+								location = this
+							}
+							last_created_ambient_object = {
+								set_location = {
+									target = prev
+									distance = 10
+									angle = random
+								}
+								set_ambient_object_flag = slro_rescue_pod_for@from
+								save_event_target_as = slro_rescue_location
+							}
+						}
+					}
+
+					if = {
+						limit = {
+							exists = event_target:slro_rescue_location
+						}
+
+						clone_leader = {
+							target = from
+							effect = {
+								set_years_served = from
+								set_leader_flag = slro_returned_from_rescue
+								set_leader_flag = slro_rescue_leader_for@event_target:slro_rescue_location
+								save_event_target_as = slro_rescue_leader@event_target:slro_rescue_location
+								exile_leader_as = slro_rescue_leader@event_target:slro_rescue_location
+							}
+						}
+						event_target:slro_rescue_location = {
+							enable_special_project = {
+								name = "SLRO_RESCUE_LEADER_PROJECT"
+								location = event_target:slro_rescue_location
+								owner = root
+							}
+						}
+
+						if = {
+							limit = {
+								event_target:slro_rescue_location = { is_scope_type = planet }
+							}
+							event_target:slro_rescue_location = {
+								save_event_target_as = slro_rescue_message_target
+							}
+						}
+						else = {
+							event_target:slro_rescue_location = {
+								solar_system = {
+									ordered_system_planet = {
+										position = 0
+										order_by = value:distance_to_target|TARGET|event_target:slro_rescue_location|
+										inverse = yes
+										save_event_target_as = slro_rescue_message_target
+									}
+								}
+							}
+						}
+
+						from = {
+							set_leader_flag = leader_death_events_blocked
+						}
+
+						create_message = {
+							type = SLRO_RESCUE_POD_DETECTED
+							localization = SLRO_RESCUE_POD_DETECTED_MESSAGE
+							days = 30
+							target = event_target:slro_rescue_message_target
+							variable = {
+								type = name
+								localization = LEADER
+								scope = from
+							}
+						}
+
+					}
+					else = {
+						slro_apply_spare_organs_second_chance = yes
+					}
+				}
+			}
+		}
+		else = {
+			slro_apply_spare_organs_second_chance = yes
+		}
+	}
+}
+
+# Shows the rescue pod detected popup.
+# Invoked from: manual or future script hooks.
+# Scope This: country receiving the notification.
+country_event = {
+	id = slro.2
+	title = slro.2.name
+	desc = slro.2.desc
+	picture = GFX_evt_space_debris
+	is_triggered_only = yes
+	option = { name = slro.2.a }
+}
+
+# Returns the exiled leader and resolves rescue injuries.
+# Invoked from: SLRO_RESCUE_LEADER_PROJECT on_success.
+# Scope This: ship completing the rescue project.
+# Scope From: exiled rescued leader.
+# Scope FromFrom: rescue pod ambient object.
+ship_event = {
+	id = slro.10
+	title = slro.10.name
+	desc = slro.10.desc
+	picture = GFX_evt_landing_ship
+	is_triggered_only = yes
+	immediate = {
+		owner = { return_leader_from_exile = from }
+	}
+	option = {
+		name = slro.10.a
+		from = {
+			random_list = {
+				40 = {}
+				60 = {
+					modifier = { add = -20 owner = { has_policy_flag = slro_emergency_evacuation_protocols_enabled } }
+					random_list = {
+						30 = { add_trait = { trait = leader_trait_arrested_development } }
+						30 = { add_trait = { trait = leader_trait_fallible } }
+						30 = { add_trait = { trait = leader_trait_melancholic } }
+						10 = { add_trait = { trait = leader_trait_maimed } }
+					}
+				}
+			}
+			remove_leader_flag = slro_returned_from_rescue
+		}
+	}
+}
+
+# Kills the exiled rescue leader after the rescue project fails or is canceled.
+# Invoked from: SLRO_RESCUE_LEADER_PROJECT on_fail and on_cancel.
+# Scope This: project owner country.
+# Scope From: exiled rescued leader.
+# Scope FromFrom: rescue pod ambient object when available.
+country_event = {
+	id = slro.20
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		return_leader_from_exile = from
+		from = {
+			remove_leader_flag = slro_returned_from_rescue
+			kill_leader = { show_notification = yes }
+		}
+	}
+}
+
+# Ensures the emergency evacuation policy has a default option.
+# Invoked from: on_game_start_country and slro.31.
+# Scope This: country being initialized or backfilled.
+country_event = {
+	id = slro.30
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		OR = {
+			is_country_type = default
+			is_country_type = fallen_empire
+			is_country_type = awakened_fallen_empire
+			is_country_type = primitive
+			is_country_type = awakened_marauders
+			is_country_type = mirrored_country
+		}
+		NOR = {
+			has_policy_flag = slro_emergency_evacuation_protocols_disabled
+			has_policy_flag = slro_emergency_evacuation_protocols_enabled
+		}
+	}
+	immediate = {
+		set_policy = {
+			policy = slro_emergency_evacuation_protocols
+			option = slro_emergency_evacuation_protocols_disabled
+			cooldown = no
+		}
+	}
+}
+
+# Backfills the emergency evacuation policy after loading an existing single-player save.
+# Invoked from: on_single_player_save_game_load.
+# Scope: none.
+event = {
+	id = slro.31
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		every_country = {
+			country_event = { id = slro.30 }
+		}
+	}
+}

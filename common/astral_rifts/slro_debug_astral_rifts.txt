@@ -1,0 +1,11 @@
+# type in console when current scope is a solar system:
+# effect spawn_astral_rift = { id = slro_debug_lethal_astral_rift random_pos = yes }
+slro_debug_lethal_astral_rift = {
+	name = slro_debug_lethal_astral_rift
+	randomized = no
+	# Kill the assigned scientist while the rift is active.
+	event = slro_debug.5
+	on_roll_failed = {
+		standard_astral_rift_on_roll_failed = yes
+	}
+}

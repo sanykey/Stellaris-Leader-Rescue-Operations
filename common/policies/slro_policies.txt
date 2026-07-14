@@ -1,0 +1,30 @@
+slro_emergency_evacuation_protocols = {
+	potential = {
+		OR = {
+			is_country_type = default
+			is_country_type = fallen_empire
+			is_country_type = awakened_fallen_empire
+			is_country_type = primitive
+			is_country_type = awakened_marauders
+			is_country_type = mirrored_country
+		}
+	}
+
+	allow = {
+		is_at_war = no
+	}
+
+	option = {
+		name = "slro_emergency_evacuation_protocols_disabled"
+		policy_flags = { slro_emergency_evacuation_protocols_disabled }
+	}
+
+	option = {
+		name = "slro_emergency_evacuation_protocols_enabled"
+		policy_flags = { slro_emergency_evacuation_protocols_enabled }
+		modifier = { ships_upkeep_mult = 0.025 }
+		ai_weight = {
+			weight = 0
+		}
+	}
+}
