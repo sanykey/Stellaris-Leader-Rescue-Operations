@@ -9,27 +9,10 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = {
-		OR = {
-			AND = {
-				from = {
-					NOR = {
-						is_ruler = yes
-						leader_class = envoy
-						AND = {
-							is_immortal = no
-							leader_age >= trigger:leader_lifespan
-						}
-					}
-				}
-			}
-			from = {
-				species = { has_trait = trait_spare_organs }
-				NOR = {
-					has_trait = trait_leader_second_chanced
-					leader_backup_clone_can_activate = yes
-					leader_class = envoy
-				}
-				is_pool_leader = no
+		from = {
+			NOR = {
+				is_pool_leader = yes
+				leader_class = envoy
 			}
 		}
 	}
@@ -62,19 +45,7 @@ country_event = {
 						limit = { from = { is_exploring_astral_rift = yes } }
 						from = {
 							astral_rift = {
-								create_ambient_object = {
-									type = slro_rescue_pod_object
-									location = this
-								}
-								last_created_ambient_object = {
-									set_location = {
-										target = prev
-										distance = 10
-										angle = random
-									}
-									set_ambient_object_flag = slro_rescue_pod_for@from
-									save_event_target_as = slro_rescue_location
-								}
+								slro_create_rescue_pod = yes
 							}
 						}
 					}
@@ -86,19 +57,7 @@ country_event = {
 							}
 						}
 						from.planet = {
-							create_ambient_object = {
-								type = slro_rescue_pod_object
-								location = this
-							}
-							last_created_ambient_object = {
-								set_location = {
-									target = prev
-									distance = 10
-									angle = random
-								}
-								set_ambient_object_flag = slro_rescue_pod_for@from
-								save_event_target_as = slro_rescue_location
-							}
+							slro_create_rescue_pod = yes
 						}
 					}
 					else_if = {
@@ -108,19 +67,7 @@ country_event = {
 							}
 						}
 						from.fleet = {
-							create_ambient_object = {
-								type = slro_rescue_pod_object
-								location = this
-							}
-							last_created_ambient_object = {
-								set_location = {
-									target = prev
-									distance = 10
-									angle = random
-								}
-								set_ambient_object_flag = slro_rescue_pod_for@from
-								save_event_target_as = slro_rescue_location
-							}
+							slro_create_rescue_pod = yes
 						}
 					}
 
@@ -129,58 +76,11 @@ country_event = {
 							exists = event_target:slro_rescue_location
 						}
 
-						clone_leader = {
-							target = from
-							effect = {
-								set_years_served = from
-								set_leader_flag = slro_returned_from_rescue
-								set_leader_flag = slro_rescue_leader_for@event_target:slro_rescue_location
-								save_event_target_as = slro_rescue_leader@event_target:slro_rescue_location
-								exile_leader_as = slro_rescue_leader@event_target:slro_rescue_location
-							}
-						}
-						event_target:slro_rescue_location = {
-							enable_special_project = {
-								name = "SLRO_RESCUE_LEADER_PROJECT"
-								location = event_target:slro_rescue_location
-								owner = root
-							}
-						}
-
-						if = {
-							limit = {
-								event_target:slro_rescue_location = { is_scope_type = planet }
-							}
-							event_target:slro_rescue_location = {
-								save_event_target_as = slro_rescue_message_target
-							}
-						}
-						else = {
-							event_target:slro_rescue_location = {
-								solar_system = {
-									ordered_system_planet = {
-										position = 0
-										order_by = value:distance_to_target|TARGET|event_target:slro_rescue_location|
-										inverse = yes
-										save_event_target_as = slro_rescue_message_target
-									}
-								}
-							}
-						}
-
-						from = {
-							set_leader_flag = leader_death_events_blocked
-						}
-
-						create_message = {
-							type = SLRO_RESCUE_POD_DETECTED
-							localization = SLRO_RESCUE_POD_DETECTED_MESSAGE
-							days = 30
-							target = event_target:slro_rescue_message_target
-							variable = {
-								type = name
-								localization = LEADER
-								scope = from
+						country_event = {
+							id = slro.41
+							scopes = {
+								from = from
+								fromfrom = event_target:slro_rescue_location
 							}
 						}
 
@@ -197,16 +97,230 @@ country_event = {
 	}
 }
 
-# Shows the rescue pod detected popup.
-# Invoked from: manual or future script hooks.
-# Scope This: country receiving the notification.
+# Initializes a rescue pod leader clone and creates rescue projects for participant empires.
+# Invoked from: slro.1.
+# Scope This: original leader owner country.
+# Scope From: dying leader.
+# Scope FromFrom: rescue pod ambient object.
 country_event = {
-	id = slro.2
-	title = slro.2.name
-	desc = slro.2.desc
-	picture = GFX_evt_space_debris
+	id = slro.41
+	hide_window = yes
 	is_triggered_only = yes
-	option = { name = slro.2.a }
+	immediate = {
+		clone_leader = {
+			target = from
+			effect = {
+				set_years_served = from
+				save_global_event_target_as = slro_rescue_leader@fromfrom
+				exile_leader_as = slro_rescue_leader@fromfrom
+			}
+		}
+		fromfrom = {
+			set_ambient_object_flag = slro_rescue_original_owner@root
+		}
+		# Make the leader's empire the primary rescue participant.
+		country_event = {
+			id = slro.40
+			scopes = {
+				from = fromfrom
+				fromfrom = event_target:slro_rescue_leader@fromfrom
+			}
+		}
+
+		fromfrom = { # rescue pod ambient object scope
+			solar_system = {
+				ordered_fleet_in_system = {
+					limit = {
+						controller = { is_hostile = root }
+					}
+					order_by = trigger:num_ships
+					position = 0
+					controller = {
+						fromfrom = {
+							set_ambient_object_flag = slro_rescue_has_enemy_participant
+						}
+						# Let the closest hostile fleet controller attempt an interception.
+						country_event = {
+							id = slro.40
+							scopes = {
+								from = root.fromfrom
+								fromfrom = event_target:slro_rescue_leader@root.fromfrom
+							}
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				fromfrom = {
+					NOT = { has_ambient_object_flag = slro_rescue_has_enemy_participant }
+				}
+			}
+			fromfrom = {
+				solar_system = {
+					ordered_system_planet_colony = {
+						limit = {
+							OR = {
+								any_planet_army = {
+									owner = { is_hostile = root }
+								}
+								any_ground_combat_attacker = {
+									owner = { is_hostile = root }
+								}
+								any_ground_combat_defender = {
+									owner = { is_hostile = root }
+								}
+							}
+						}
+						order_by = value:distance_to_target|TARGET|fromfrom|
+						inverse = yes
+						position = 0
+						random_planet_army = {
+							limit = {
+								owner = { is_hostile = root }
+							}
+							owner = {
+								fromfrom = {
+									set_ambient_object_flag = slro_rescue_has_enemy_participant
+								}
+								# Let a hostile landed army's owner attempt an interception.
+								country_event = {
+									id = slro.40
+									scopes = {
+										from = root.fromfrom
+										fromfrom = event_target:slro_rescue_leader@root.fromfrom
+									}
+								}
+							}
+						}
+						random_ground_combat_attacker = {
+							limit = {
+								owner = { is_hostile = root }
+							}
+							owner = {
+								fromfrom = {
+									set_ambient_object_flag = slro_rescue_has_enemy_participant
+								}
+								# Let a hostile attacking army's owner attempt an interception.
+								country_event = {
+									id = slro.40
+									scopes = {
+										from = root.fromfrom
+										fromfrom = event_target:slro_rescue_leader@root.fromfrom
+									}
+								}
+							}
+						}
+						random_ground_combat_defender = {
+							limit = {
+								owner = { is_hostile = root }
+							}
+							owner = {
+								fromfrom = {
+									set_ambient_object_flag = slro_rescue_has_enemy_participant
+								}
+								# Let a hostile defending army's owner attempt an interception.
+								country_event = {
+									id = slro.40
+									scopes = {
+										from = root.fromfrom
+										fromfrom = event_target:slro_rescue_leader@root.fromfrom
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		fromfrom = {
+			solar_system = {
+				if = {
+					limit = {
+						exists = space_owner
+						space_owner = {
+							root.fromfrom = {
+								NOT = { has_ambient_object_flag = slro_rescue_project_for@prev }
+							}
+						}
+					}
+					space_owner = {
+						# Let the system owner recover a pod lost in their territory.
+						country_event = {
+							id = slro.40
+							scopes = {
+								from = root.fromfrom
+								fromfrom = event_target:slro_rescue_leader@root.fromfrom
+							}
+						}
+					}
+				}
+				random_fleet_in_system = {
+					limit = {
+						controller = {
+							root.fromfrom = {
+								NOT = { has_ambient_object_flag = slro_rescue_project_for@prev }
+							}
+						}
+					}
+					controller = {
+						# Let a random uninvolved fleet witness attempt a recovery.
+						country_event = {
+							id = slro.40
+							scopes = {
+								from = root.fromfrom
+								fromfrom = event_target:slro_rescue_leader@root.fromfrom
+							}
+						}
+					}
+				}
+			}
+		}
+
+		from = {
+			set_leader_flag = leader_death_events_blocked
+		}
+	}
+}
+
+# Enables a rescue project for one participant empire.
+# Scope This: country receiving the rescue project.
+# Scope From: rescue pod ambient object.
+# Scope FromFrom: exiled rescued leader.
+country_event = {
+	id = slro.40
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = from
+		from = {
+			NOT = { has_ambient_object_flag = slro_rescue_project_for@root }
+		}
+	}
+	immediate = {
+		from = {
+			save_event_target_as = slro_rescue_project_location
+			set_ambient_object_flag = slro_rescue_project_for@root
+			enable_special_project = {
+				name = "SLRO_RESCUE_LEADER_PROJECT"
+				location = this
+				owner = root
+			}
+			slro_save_nearest_planet_to_ambient_object = yes
+		}
+		create_message = {
+			type = SLRO_RESCUE_POD_DETECTED
+			localization = SLRO_RESCUE_POD_DETECTED_MESSAGE
+			days = 30
+			target = event_target:slro_rescue_project_message_target
+			variable = {
+				type = name
+				localization = LEADER
+				scope = fromfrom
+			}
+		}
+	}
 }
 
 # Returns the exiled leader and resolves rescue injuries.
@@ -220,11 +334,12 @@ ship_event = {
 	desc = slro.10.desc
 	picture = GFX_evt_landing_ship
 	is_triggered_only = yes
+	hide_window = yes
+
 	immediate = {
 		owner = { return_leader_from_exile = from }
-	}
-	option = {
-		name = slro.10.a
+		clear_global_event_target = slro_rescue_leader@fromfrom
+
 		from = {
 			random_list = {
 				40 = {}
@@ -238,7 +353,73 @@ ship_event = {
 					}
 				}
 			}
-			remove_leader_flag = slro_returned_from_rescue
+		}
+
+		fromfrom = {
+			slro_save_nearest_planet_to_ambient_object = yes
+		}
+
+		if = {
+			limit = {
+				fromfrom = {
+					has_ambient_object_flag = slro_rescue_original_owner@root.owner
+				}
+			}
+
+			owner = {
+				create_message = {
+					type = SLRO_LEADER_RESCUED
+					localization = SLRO_LEADER_RESCUED_MESSAGE
+					days = 30
+					target = event_target:slro_rescue_project_message_target
+					variable = {
+						type = name
+						localization = LEADER
+						scope = from
+					}
+				}
+			}
+		}
+		else = {
+			owner = {
+				create_message = {
+					type = SLRO_FOREIGN_LEADER_CAPTURED
+					localization = SLRO_FOREIGN_LEADER_CAPTURED_MESSAGE
+					days = 30
+					target = event_target:slro_rescue_project_message_target
+					variable = {
+						type = name
+						localization = LEADER
+						scope = from
+					}
+				}
+			}
+		}
+
+		random_country = {
+			limit = {
+				FromFrom = {
+					has_ambient_object_flag = slro_rescue_original_owner@prev
+				}
+				NOT = { is_same_value = root.owner}
+			}
+
+			create_message = {
+				type = SLRO_LEADER_INTERCEPTED
+				localization = SLRO_LEADER_INTERCEPTED_MESSAGE
+				days = 30
+				target = event_target:slro_rescue_project_message_target
+				variable = {
+					type = name
+					localization = LEADER
+					scope = from
+				}
+				variable = {
+					type = name
+					localization = COUNTRY
+					scope = root.owner
+				}
+			}
 		}
 	}
 }
@@ -253,9 +434,13 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		if = {
+			limit = { exists = fromfrom }
+			clear_global_event_target = slro_rescue_leader@fromfrom
+		}
+
 		return_leader_from_exile = from
 		from = {
-			remove_leader_flag = slro_returned_from_rescue
 			kill_leader = { show_notification = yes }
 		}
 	}

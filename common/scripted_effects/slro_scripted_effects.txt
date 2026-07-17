@@ -1,3 +1,45 @@
+slro_create_rescue_pod = {
+	create_ambient_object = {
+		type = slro_rescue_pod_object
+		location = this
+	}
+	last_created_ambient_object = {
+		set_location = {
+			target = prev
+			distance = 10
+			angle = random
+		}
+		set_ambient_object_flag = slro_rescue_pod_for@from
+		save_event_target_as = slro_rescue_location
+	}
+}
+
+slro_save_nearest_planet_to_ambient_object = {
+	solar_system = {
+		if = {
+			limit = {
+				any_system_planet = {
+					is_star = no
+				}
+			}
+			ordered_system_planet = {
+				limit = {
+					is_star = no
+				}
+				position = 0
+				order_by = value:distance_to_target|TARGET|prevprev|
+				# inverse = yes
+				save_event_target_as = slro_rescue_project_message_target
+			}
+		}
+		else = {
+			star = {
+				save_event_target_as = slro_rescue_project_message_target
+			}
+		}
+	}
+}
+
 slro_apply_spare_organs_second_chance = {
 	if = {
 		limit = {
@@ -6,9 +48,7 @@ slro_apply_spare_organs_second_chance = {
 				NOR = {
 					has_trait = trait_leader_second_chanced
 					leader_backup_clone_can_activate = yes
-					leader_class = envoy
 				}
-				is_pool_leader = no
 			}
 		}
 		from = {
